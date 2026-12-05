@@ -93,9 +93,9 @@ function university_register_program_type_taxonomy() {
 		'query_var'         => true,
 		'show_in_rest'      => true,
 		'rewrite'           => array(
-			'slug'         => 'program-type',
+			'slug'         => 'programmes',
 			'with_front'   => false,
-			'hierarchical' => true,
+			'hierarchical' => false,
 		),
 	);
 
@@ -171,6 +171,9 @@ function university_theme_activate_content_types() {
 	university_register_program_post_type();
 	university_register_program_type_taxonomy();
 	university_ensure_program_type_terms();
+	if ( function_exists( 'university_register_program_rewrite_rules' ) ) {
+		university_register_program_rewrite_rules();
+	}
 	flush_rewrite_rules();
 }
 add_action( 'after_switch_theme', 'university_theme_activate_content_types' );
