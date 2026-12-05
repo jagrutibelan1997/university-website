@@ -72,57 +72,14 @@ $program_types = get_terms(
 	</header>
 
 	<?php if ( have_posts() ) : ?>
-		<ul class="university-program-list">
+		<div class="university-program-grid">
 			<?php
 			while ( have_posts() ) :
 				the_post();
-				$program_id    = get_the_ID();
-				$academic_year = get_post_meta( $program_id, '_program_academic_year', true );
-				$duration      = get_post_meta( $program_id, '_program_duration', true );
-				$terms         = get_the_terms( $program_id, 'program-type' );
-				$term_names    = ( is_array( $terms ) && ! empty( $terms ) )
-					? wp_list_pluck( $terms, 'name' )
-					: array();
-				?>
-				<li class="university-program-list__item">
-					<article id="post-<?php echo esc_attr( (string) $program_id ); ?>" <?php post_class(); ?>>
-						<h2>
-							<a href="<?php echo esc_url( get_permalink() ); ?>">
-								<?php the_title(); ?>
-							</a>
-						</h2>
-						<p class="university-program-list__meta">
-							<?php if ( ! empty( $term_names ) ) : ?>
-								<span><?php echo esc_html( implode( ', ', $term_names ) ); ?></span>
-							<?php endif; ?>
-							<?php if ( '' !== (string) $academic_year ) : ?>
-								<span>
-									<?php
-									printf(
-										/* translators: %s: Academic year. */
-										esc_html__( 'Academic Year: %s', 'university-theme' ),
-										esc_html( (string) $academic_year )
-									);
-									?>
-								</span>
-							<?php endif; ?>
-							<?php if ( '' !== (string) $duration ) : ?>
-								<span>
-									<?php
-									printf(
-										/* translators: %s: Program duration. */
-										esc_html__( 'Duration: %s', 'university-theme' ),
-										esc_html( (string) $duration )
-									);
-									?>
-								</span>
-							<?php endif; ?>
-						</p>
-						<?php the_excerpt(); ?>
-					</article>
-				</li>
-			<?php endwhile; ?>
-		</ul>
+				university_render_program_card( get_the_ID() );
+			endwhile;
+			?>
+		</div>
 	<?php else : ?>
 		<p><?php esc_html_e( 'No programmes found for this category.', 'university-theme' ); ?></p>
 	<?php endif; ?>

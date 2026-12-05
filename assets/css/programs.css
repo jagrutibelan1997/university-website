@@ -1,0 +1,348 @@
+/**
+ * Frontend layout, reusable Program Card, and responsive grid styles.
+ *
+ * @package University_Theme
+ */
+
+.university-site-header,
+.university-main,
+.university-site-footer,
+.university-program-grid,
+.university-program-card {
+	--uni-bg: #f8fafc;
+	--uni-surface: #ffffff;
+	--uni-text: #0f172a;
+	--uni-text-muted: #475569;
+	--uni-border: #cbd5e1;
+	--uni-border-soft: #e2e8f0;
+	--uni-accent: #1d4ed8;
+	--uni-accent-hover: #1e40af;
+	--uni-focus: #1d4ed8;
+	--uni-radius: 10px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	color: var(--uni-text);
+	line-height: 1.6;
+}
+
+.university-program-grid,
+.university-program-grid *,
+.university-program-grid *::before,
+.university-program-grid *::after,
+.university-program-card,
+.university-program-card *,
+.university-program-card *::before,
+.university-program-card *::after {
+	box-sizing: border-box;
+}
+
+.university-site-header a:focus-visible,
+.university-main a:focus-visible,
+.university-main button:focus-visible,
+.university-program-grid a:focus-visible,
+.university-program-card__link:focus-visible {
+	outline: 3px solid var(--uni-focus);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+.university-container {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 0 20px;
+}
+
+.university-site-header {
+	background: var(--uni-surface);
+	border-bottom: 1px solid var(--uni-border-soft);
+	padding: 16px 0;
+}
+
+.university-site-header .university-container {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.university-site-brand {
+	font-size: 1.125rem;
+	font-weight: 700;
+	color: var(--uni-text);
+	text-decoration: none;
+}
+
+.university-site-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 18px;
+}
+
+.university-site-nav a {
+	font-weight: 600;
+	text-decoration: none;
+	color: var(--uni-text);
+}
+
+.university-site-nav a:hover {
+	color: var(--uni-accent);
+}
+
+.university-main {
+	padding-top: 28px;
+	padding-bottom: 56px;
+}
+
+.university-breadcrumbs {
+	margin-bottom: 20px;
+	font-size: 0.875rem;
+	color: var(--uni-text-muted);
+}
+
+.university-breadcrumbs__list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.university-breadcrumbs__item {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.university-breadcrumbs__sep {
+	color: #94a3b8;
+}
+
+.university-breadcrumbs a {
+	color: var(--uni-accent);
+	text-decoration: none;
+}
+
+.university-breadcrumbs a:hover {
+	text-decoration: underline;
+}
+
+.university-archive-header {
+	margin-bottom: 28px;
+}
+
+.university-archive-header h1 {
+	margin: 0 0 12px;
+	font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+	line-height: 1.2;
+}
+
+.university-route-nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+	margin-top: 16px;
+}
+
+.university-route-nav a {
+	display: inline-flex;
+	align-items: center;
+	padding: 8px 16px;
+	border-radius: 999px;
+	border: 1px solid var(--uni-border);
+	background: var(--uni-surface);
+	color: var(--uni-text);
+	font-size: 0.9375rem;
+	font-weight: 600;
+	text-decoration: none;
+	transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.university-route-nav a:hover {
+	border-color: var(--uni-accent);
+	color: var(--uni-accent);
+}
+
+.university-route-nav a[aria-current="page"] {
+	background: var(--uni-accent);
+	border-color: var(--uni-accent);
+	color: #ffffff;
+}
+
+/* Responsive Program Card Grid: 3 columns desktop, 2 tablet, 1 mobile */
+.university-program-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 24px;
+}
+
+@media (max-width: 1023px) {
+	.university-program-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 20px;
+	}
+}
+
+@media (max-width: 639px) {
+	.university-program-grid {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+}
+
+/* Reusable Program Card */
+.university-program-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background: var(--uni-surface);
+	border: 1px solid var(--uni-border-soft);
+	border-radius: var(--uni-radius);
+	overflow: hidden;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+	transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.university-program-card:hover {
+	transform: translateY(-2px);
+	border-color: var(--uni-border);
+	box-shadow: 0 8px 20px rgba(15, 23, 42, 0.09);
+}
+
+.university-program-card:focus-within {
+	border-color: var(--uni-focus);
+	box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.2);
+}
+
+.university-program-card__media {
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	background: #e2e8f0;
+	overflow: hidden;
+	flex-shrink: 0;
+}
+
+.university-program-card__media--placeholder {
+	background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+}
+
+.university-program-card__image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.university-program-card__body {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	gap: 16px;
+	padding: 18px 20px 20px;
+}
+
+.university-program-card__title {
+	margin: 0;
+	font-size: 1.125rem;
+	line-height: 1.35;
+	color: var(--uni-text);
+	overflow-wrap: break-word;
+}
+
+.university-program-card__link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.university-program-card__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+.university-program-card__link:hover {
+	color: var(--uni-accent);
+}
+
+.university-program-card__link:focus-visible {
+	outline: 3px solid var(--uni-focus);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+.university-program-card__meta {
+	margin: auto 0 0;
+	padding-top: 14px;
+	border-top: 1px solid var(--uni-border-soft);
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.university-program-card__meta-item {
+	min-width: 0;
+}
+
+.university-program-card__meta-label {
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--uni-text-muted);
+	margin: 0 0 2px;
+}
+
+.university-program-card__meta-value {
+	margin: 0;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	color: var(--uni-text);
+	overflow-wrap: break-word;
+}
+
+/* Single Program & 404 */
+.university-program-single {
+	background: var(--uni-surface);
+	border: 1px solid var(--uni-border-soft);
+	border-radius: var(--uni-radius);
+	padding: 28px;
+}
+
+.university-program-single__header h1 {
+	margin: 0 0 12px;
+	font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+	line-height: 1.2;
+}
+
+.university-program-single__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	color: var(--uni-text-muted);
+	margin-bottom: 20px;
+}
+
+.university-program-single__meta p {
+	margin: 0;
+}
+
+.university-program-single__media {
+	margin: 0 0 24px;
+}
+
+.university-program-single__media img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+
+.university-site-footer {
+	border-top: 1px solid var(--uni-border-soft);
+	background: var(--uni-surface);
+	padding: 20px 0;
+	font-size: 0.875rem;
+	color: var(--uni-text-muted);
+}
