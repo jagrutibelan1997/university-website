@@ -21,4 +21,5 @@ function university_theme_setup() {
 add_action( 'after_setup_theme', 'university_theme_setup' );
 
 require_once get_template_directory() . '/inc/post-types.php';
+require_once get_template_directory() . '/inc/meta-fields.php';
 require_once get_template_directory() . '/inc/seeder.php';
