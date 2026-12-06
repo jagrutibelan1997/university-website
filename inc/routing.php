@@ -155,6 +155,22 @@ function university_configure_program_queries( $query ) {
 		$query->set( 'posts_per_page', 12 );
 		$query->set( 'orderby', 'title' );
 		$query->set( 'order', 'ASC' );
+
+		if ( ! $query->is_tax( 'program-type' ) && isset( $_GET['type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public archive filter query param.
+			$requested_type = sanitize_title( wp_unslash( (string) $_GET['type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			if ( '' !== $requested_type && 'all' !== $requested_type && in_array( $requested_type, university_get_program_type_slugs(), true ) ) {
+				$query->set(
+					'tax_query',
+					array(
+						array(
+							'taxonomy' => 'program-type',
+							'field'    => 'slug',
+							'terms'    => $requested_type,
+						),
+					)
+				);
+			}
+		}
 	}
 }
 add_action( 'pre_get_posts', 'university_configure_program_queries' );
@@ -292,15 +308,18 @@ function university_get_program_breadcrumbs() {
 /**
  * Render accessible breadcrumbs HTML for program routes and 404 pages.
  *
+ * @param array<int, array<string, mixed>>|null $crumbs Optional custom breadcrumb items.
  * @return void
  */
-function university_render_program_breadcrumbs() {
-	$crumbs = university_get_program_breadcrumbs();
+function university_render_program_breadcrumbs( $crumbs = null ) {
+	if ( ! is_array( $crumbs ) ) {
+		$crumbs = university_get_program_breadcrumbs();
+	}
 	if ( empty( $crumbs ) ) {
 		return;
 	}
 	?>
-	<nav class="university-breadcrumbs" aria-label="<?php esc_attr_e( 'Breadcrumb', 'university-theme' ); ?>">
+	<nav class="university-breadcrumbs" data-university-breadcrumbs aria-label="<?php esc_attr_e( 'Breadcrumb', 'university-theme' ); ?>">
 		<ol class="university-breadcrumbs__list">
 			<?php foreach ( $crumbs as $index => $crumb ) : ?>
 				<li class="university-breadcrumbs__item">
@@ -310,7 +329,12 @@ function university_render_program_breadcrumbs() {
 					<?php if ( ! empty( $crumb['current'] ) || empty( $crumb['url'] ) ) : ?>
 						<span aria-current="page"><?php echo esc_html( $crumb['label'] ); ?></span>
 					<?php else : ?>
-						<a href="<?php echo esc_url( $crumb['url'] ); ?>"><?php echo esc_html( $crumb['label'] ); ?></a>
+						<?php
+						$track_attr = function_exists( 'program_track_attr' )
+							? program_track_attr( 'breadcrumb_click', (string) $crumb['label'], 'breadcrumbs', 'breadcrumb_nav' )
+							: '';
+						?>
+						<a href="<?php echo esc_url( $crumb['url'] ); ?>" <?php echo $track_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside program_track_attr(). ?>><?php echo esc_html( $crumb['label'] ); ?></a>
 					<?php endif; ?>
 				</li>
 			<?php endforeach; ?>

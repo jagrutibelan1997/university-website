@@ -2,6 +2,9 @@
 /**
  * Archive template for /programmes and program-type taxonomy routes.
  *
+ * Uses WordPress Interactivity API (`university/programs`) for zero-reload filtering
+ * with full non-JS link fallbacks and reusable Program Cards.
+ *
  * @package University_Theme
  */
 
@@ -13,7 +16,21 @@ get_header();
 
 $current_term = is_tax( 'program-type' ) ? get_queried_object() : null;
 $is_term_view = ( $current_term instanceof WP_Term );
-$archive_url  = get_post_type_archive_link( 'program' );
+
+if ( ! $is_term_view && isset( $_GET['type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Public archive filter query param.
+	$requested_type = sanitize_title( wp_unslash( (string) $_GET['type'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( '' !== $requested_type && 'all' !== $requested_type ) {
+		$maybe_term = get_term_by( 'slug', $requested_type, 'program-type' );
+		if ( $maybe_term instanceof WP_Term ) {
+			$current_term = $maybe_term;
+			$is_term_view = true;
+		}
+	}
+}
+
+$active_filter = $is_term_view ? (string) $current_term->slug : 'all';
+
+$archive_url = get_post_type_archive_link( 'program' );
 if ( ! $archive_url ) {
 	$archive_url = home_url( '/programmes/' );
 }
@@ -34,55 +51,163 @@ $program_types = get_terms(
 		'order'      => 'ASC',
 	)
 );
+
+$filter_items = array(
+	array(
+		'slug'  => 'all',
+		'label' => __( 'All', 'university-theme' ),
+		'url'   => $archive_url,
+	),
+);
+
+if ( ! is_wp_error( $program_types ) && ! empty( $program_types ) ) {
+	// Place Undergraduate before Postgraduate cleanly, preserving any additional terms after.
+	$priority_order = array(
+		'undergraduate' => 1,
+		'postgraduate'  => 2,
+	);
+	usort(
+		$program_types,
+		static function ( $a, $b ) use ( $priority_order ) {
+			$pa = isset( $priority_order[ $a->slug ] ) ? $priority_order[ $a->slug ] : 99;
+			$pb = isset( $priority_order[ $b->slug ] ) ? $priority_order[ $b->slug ] : 99;
+			if ( $pa !== $pb ) {
+				return $pa <=> $pb;
+			}
+			return strcmp( (string) $a->name, (string) $b->name );
+		}
+	);
+
+	foreach ( $program_types as $term ) {
+		$term_link = get_term_link( $term, 'program-type' );
+		if ( is_wp_error( $term_link ) ) {
+			continue;
+		}
+		$filter_items[] = array(
+			'slug'  => (string) $term->slug,
+			'label' => (string) $term->name,
+			'url'   => (string) $term_link,
+		);
+	}
+}
+
+global $wp_query;
+$initial_count = isset( $wp_query->post_count ) ? (int) $wp_query->post_count : 0;
+
+if ( function_exists( 'wp_interactivity_state' ) ) {
+	wp_interactivity_state(
+		'university/programs',
+		array(
+			'activeFilter'  => $active_filter,
+			'heading'       => $heading,
+			'count'         => $initial_count,
+			'isLoading'     => false,
+			'listEndpoint'  => esc_url_raw( rest_url( 'programs/v1/list' ) ),
+			'archiveUrl'    => esc_url_raw( $archive_url ),
+			'siteName'      => wp_strip_all_tags( get_bloginfo( 'name' ) ),
+			'statusMessage' => '',
+			'errorMessage'  => '',
+		)
+	);
+}
+
+ob_start();
 ?>
-<main id="primary" class="university-main university-container">
-	<?php university_render_program_breadcrumbs(); ?>
+<main
+	id="primary"
+	class="university-main university-container"
+	data-wp-interactive="university/programs"
+>
+	<div data-university-breadcrumbs-slot>
+		<?php
+		if ( function_exists( 'university_get_archive_filter_breadcrumbs' ) ) {
+			university_render_program_breadcrumbs( university_get_archive_filter_breadcrumbs( $active_filter ) );
+		} else {
+			university_render_program_breadcrumbs();
+		}
+		?>
+	</div>
 
 	<header class="university-archive-header">
-		<h1><?php echo esc_html( $heading ); ?></h1>
+		<h1 data-wp-text="state.heading"><?php echo esc_html( $heading ); ?></h1>
 		<?php if ( $is_term_view && '' !== trim( (string) $current_term->description ) ) : ?>
 			<p><?php echo esc_html( $current_term->description ); ?></p>
 		<?php endif; ?>
 
 		<nav class="university-route-nav" aria-label="<?php esc_attr_e( 'Programme categories', 'university-theme' ); ?>">
-			<a
-				href="<?php echo esc_url( $archive_url ); ?>"
-				<?php echo ! $is_term_view ? 'aria-current="page"' : ''; ?>
-			>
-				<?php esc_html_e( 'All Programmes', 'university-theme' ); ?>
-			</a>
-			<?php if ( ! is_wp_error( $program_types ) && ! empty( $program_types ) ) : ?>
-				<?php foreach ( $program_types as $term ) : ?>
-					<?php
-					$term_link = get_term_link( $term, 'program-type' );
-					if ( is_wp_error( $term_link ) ) {
-						continue;
-					}
-					$is_current = $is_term_view && ( (int) $current_term->term_id === (int) $term->term_id );
-					?>
-					<a
-						href="<?php echo esc_url( $term_link ); ?>"
-						<?php echo $is_current ? 'aria-current="page"' : ''; ?>
-					>
-						<?php echo esc_html( $term->name ); ?>
-					</a>
-				<?php endforeach; ?>
-			<?php endif; ?>
+			<?php foreach ( $filter_items as $filter_item ) : ?>
+				<?php
+				$is_current = ( $active_filter === $filter_item['slug'] );
+				$track_attr = function_exists( 'program_track_attr' )
+					? program_track_attr(
+						'program_filter_click',
+						$filter_item['slug'],
+						'program_filters',
+						'filter_bar',
+						array( 'filter' => $filter_item['slug'] )
+					)
+					: '';
+				$ctx_attr   = function_exists( 'wp_interactivity_data_wp_context' )
+					? wp_interactivity_data_wp_context(
+						array(
+							'slug' => $filter_item['slug'],
+							'url'  => $filter_item['url'],
+						)
+					)
+					: '';
+				?>
+				<a
+					href="<?php echo esc_url( $filter_item['url'] ); ?>"
+					<?php echo $is_current ? 'aria-current="page"' : ''; ?>
+					aria-pressed="<?php echo $is_current ? 'true' : 'false'; ?>"
+					<?php echo $ctx_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated by wp_interactivity_data_wp_context(). ?>
+					data-wp-on--click="actions.filterPrograms"
+					data-wp-bind--aria-current="state.isCurrentFilter"
+					data-wp-bind--aria-pressed="state.isFilterPressed"
+					data-filter-slug="<?php echo esc_attr( $filter_item['slug'] ); ?>"
+					<?php echo $track_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside program_track_attr(). ?>
+				>
+					<?php echo esc_html( $filter_item['label'] ); ?>
+				</a>
+			<?php endforeach; ?>
 		</nav>
 	</header>
 
-	<?php if ( have_posts() ) : ?>
-		<div class="university-program-grid">
-			<?php
+	<p class="university-sr-status" role="status" aria-live="polite" data-wp-text="state.statusMessage"></p>
+
+	<div class="university-program-loading" data-wp-bind--hidden="!state.isLoading" hidden>
+		<?php esc_html_e( 'Loading programmes...', 'university-theme' ); ?>
+	</div>
+
+	<div
+		class="university-program-grid"
+		data-university-program-grid
+		data-wp-bind--aria-busy="state.isLoading"
+		data-wp-bind--hidden="state.isEmpty"
+		<?php echo ( 0 === $initial_count ) ? 'hidden' : ''; ?>
+	>
+		<?php
+		if ( have_posts() ) :
 			while ( have_posts() ) :
 				the_post();
 				university_render_program_card( get_the_ID() );
 			endwhile;
-			?>
-		</div>
-	<?php else : ?>
-		<p><?php esc_html_e( 'No programmes found for this category.', 'university-theme' ); ?></p>
-	<?php endif; ?>
+		endif;
+		?>
+	</div>
+
+	<p
+		class="university-program-empty"
+		data-wp-bind--hidden="!state.isEmpty"
+		<?php echo ( $initial_count > 0 ) ? 'hidden' : ''; ?>
+	>
+		<?php esc_html_e( 'No programmes found for this category.', 'university-theme' ); ?>
+	</p>
 </main>
 <?php
+$archive_markup = ob_get_clean();
+echo function_exists( 'wp_interactivity_process_directives' )
+	? wp_interactivity_process_directives( $archive_markup ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped markup processed by WP Interactivity API.
+	: $archive_markup; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped markup rendered directly above.
+
 get_footer();
