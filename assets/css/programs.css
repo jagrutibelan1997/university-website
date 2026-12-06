@@ -27,6 +27,10 @@
 	line-height: 1.6;
 }
 
+.university-home,
+.university-home *,
+.university-home *::before,
+.university-home *::after,
 .university-program-grid,
 .university-program-grid *,
 .university-program-grid *::before,
@@ -97,6 +101,12 @@
 
 .university-site-nav a:hover {
 	color: var(--uni-accent);
+}
+
+.university-site-nav a[aria-current="page"] {
+	color: var(--uni-accent);
+	text-decoration: underline;
+	text-underline-offset: 6px;
 }
 
 .university-main {
@@ -878,7 +888,323 @@ body.university-modal-open {
 .university-site-footer {
 	border-top: 1px solid var(--uni-border-soft);
 	background: var(--uni-surface);
-	padding: 20px 0;
+	padding: 24px 0;
 	font-size: 0.875rem;
 	color: var(--uni-text-muted);
+}
+
+.university-site-footer__inner {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px 24px;
+}
+
+.university-site-footer__copy {
+	margin: 0;
+}
+
+.university-site-footer__nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+}
+
+.university-site-footer__nav a {
+	color: var(--uni-text-muted);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.university-site-footer__nav a:hover {
+	color: var(--uni-accent);
+	text-decoration: underline;
+}
+
+.university-site-footer a:focus-visible {
+	outline: 3px solid var(--uni-focus);
+	outline-offset: 2px;
+	border-radius: 4px;
+}
+
+/* Home Page (`front-page.php`) */
+.university-main.university-home {
+	padding-top: 0;
+	padding-bottom: 64px;
+}
+
+.university-hero {
+	background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+	border-bottom: 1px solid var(--uni-border-soft);
+	padding: 56px 0;
+}
+
+.university-hero__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.95fr);
+	gap: 40px;
+	align-items: center;
+}
+
+.university-hero__eyebrow {
+	margin: 0 0 12px;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--uni-accent);
+}
+
+.university-hero__content h1 {
+	margin: 0 0 16px;
+	font-size: clamp(2rem, 3.6vw, 3rem);
+	line-height: 1.15;
+	color: var(--uni-text);
+}
+
+.university-hero__lead {
+	margin: 0 0 28px;
+	font-size: 1.0625rem;
+	line-height: 1.65;
+	color: var(--uni-text-muted);
+	max-width: 56ch;
+}
+
+.university-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.university-hero__media {
+	border-radius: 14px;
+	overflow: hidden;
+	border: 1px solid var(--uni-border-soft);
+	box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
+	aspect-ratio: 4 / 3;
+	background: #e2e8f0;
+}
+
+.university-hero__media--placeholder {
+	background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+}
+
+.university-hero__img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.university-home-section {
+	padding: 56px 0 0;
+}
+
+.university-home-section__header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 24px;
+}
+
+.university-home-section__header h2 {
+	margin: 0 0 6px;
+	font-size: clamp(1.5rem, 2.4vw, 2rem);
+	line-height: 1.25;
+	color: var(--uni-text);
+}
+
+.university-home-section__subtitle {
+	margin: 0;
+	color: var(--uni-text-muted);
+	font-size: 1rem;
+}
+
+.university-home-section__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-weight: 600;
+	color: var(--uni-accent);
+	text-decoration: none;
+}
+
+.university-home-section__link:hover {
+	text-decoration: underline;
+}
+
+.university-home-about__inner {
+	background: var(--uni-surface);
+	border: 1px solid var(--uni-border-soft);
+	border-radius: var(--uni-radius);
+	padding: 32px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+}
+
+.university-home-about__copy {
+	flex: 1 1 520px;
+}
+
+.university-home-about__copy h2 {
+	margin: 0 0 12px;
+	font-size: clamp(1.5rem, 2.2vw, 1.875rem);
+	line-height: 1.25;
+}
+
+.university-home-about__copy p {
+	margin: 0 0 12px;
+	color: var(--uni-text-muted);
+}
+
+.university-home-about__copy p:last-child {
+	margin-bottom: 0;
+}
+
+.university-category-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+}
+
+.university-category-card {
+	display: flex;
+	flex-direction: column;
+	background: var(--uni-surface);
+	border: 1px solid var(--uni-border-soft);
+	border-radius: var(--uni-radius);
+	padding: 28px;
+	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.university-category-card__count {
+	margin: 0 0 8px;
+	font-size: 0.8125rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: var(--uni-accent);
+}
+
+.university-category-card__title {
+	margin: 0 0 10px;
+	font-size: 1.375rem;
+	line-height: 1.3;
+	color: var(--uni-text);
+}
+
+.university-category-card__desc {
+	margin: 0 0 20px;
+	color: var(--uni-text-muted);
+}
+
+.university-category-card__cta {
+	align-self: flex-start;
+	margin-top: auto;
+}
+
+.university-benefits-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.university-benefit-card {
+	background: var(--uni-surface);
+	border: 1px solid var(--uni-border-soft);
+	border-radius: var(--uni-radius);
+	padding: 22px;
+}
+
+.university-benefit-card h3 {
+	margin: 0 0 8px;
+	font-size: 1.0625rem;
+	line-height: 1.35;
+	color: var(--uni-text);
+}
+
+.university-benefit-card p {
+	margin: 0;
+	font-size: 0.9375rem;
+	color: var(--uni-text-muted);
+}
+
+.university-cta-banner {
+	background: #0f172a;
+	color: #ffffff;
+	border-radius: 14px;
+	padding: 36px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+}
+
+.university-cta-banner__copy h2 {
+	margin: 0 0 8px;
+	font-size: clamp(1.5rem, 2.4vw, 2rem);
+	line-height: 1.2;
+	color: #ffffff;
+}
+
+.university-cta-banner__copy p {
+	margin: 0;
+	color: #cbd5e1;
+	max-width: 56ch;
+}
+
+.university-cta-banner__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.university-cta-banner .university-btn--primary {
+	background: #2563eb;
+	border-color: #60a5fa;
+}
+
+.university-cta-banner .university-btn--primary:hover:not(:disabled) {
+	background: #1d4ed8;
+	border-color: #93c5fd;
+}
+
+@media (max-width: 1023px) {
+	.university-hero__grid {
+		grid-template-columns: 1fr;
+		gap: 28px;
+	}
+
+	.university-benefits-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 639px) {
+	.university-hero {
+		padding: 36px 0;
+	}
+
+	.university-home-about__inner,
+	.university-cta-banner {
+		padding: 24px;
+	}
+
+	.university-category-grid,
+	.university-benefits-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.university-hero__actions,
+	.university-cta-banner__actions {
+		flex-direction: column;
+		align-items: stretch;
+	}
 }

@@ -29,8 +29,8 @@ if ( ! $programmes_url ) {
 			<?php bloginfo( 'name' ); ?>
 		</a>
 		<nav class="university-site-nav" aria-label="<?php esc_attr_e( 'Primary navigation', 'university-theme' ); ?>">
-			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Home', 'university-theme' ); ?></a>
-			<a href="<?php echo esc_url( $programmes_url ); ?>"><?php esc_html_e( 'Programmes', 'university-theme' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/' ) ); ?>"<?php echo is_front_page() ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Home', 'university-theme' ); ?></a>
+			<a href="<?php echo esc_url( $programmes_url ); ?>"<?php echo ( is_post_type_archive( 'program' ) || is_tax( 'program-type' ) || is_singular( 'program' ) ) ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Programmes', 'university-theme' ); ?></a>
 		</nav>
 	</div>
 </header>

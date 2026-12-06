@@ -43,14 +43,9 @@ $heading = $is_term_view
 	)
 	: __( 'Programmes', 'university-theme' );
 
-$program_types = get_terms(
-	array(
-		'taxonomy'   => 'program-type',
-		'hide_empty' => false,
-		'orderby'    => 'name',
-		'order'      => 'ASC',
-	)
-);
+$program_types = function_exists( 'university_get_ordered_program_types' )
+	? university_get_ordered_program_types()
+	: array();
 
 $filter_items = array(
 	array(
@@ -60,24 +55,7 @@ $filter_items = array(
 	),
 );
 
-if ( ! is_wp_error( $program_types ) && ! empty( $program_types ) ) {
-	// Place Undergraduate before Postgraduate cleanly, preserving any additional terms after.
-	$priority_order = array(
-		'undergraduate' => 1,
-		'postgraduate'  => 2,
-	);
-	usort(
-		$program_types,
-		static function ( $a, $b ) use ( $priority_order ) {
-			$pa = isset( $priority_order[ $a->slug ] ) ? $priority_order[ $a->slug ] : 99;
-			$pb = isset( $priority_order[ $b->slug ] ) ? $priority_order[ $b->slug ] : 99;
-			if ( $pa !== $pb ) {
-				return $pa <=> $pb;
-			}
-			return strcmp( (string) $a->name, (string) $b->name );
-		}
-	);
-
+if ( ! empty( $program_types ) ) {
 	foreach ( $program_types as $term ) {
 		$term_link = get_term_link( $term, 'program-type' );
 		if ( is_wp_error( $term_link ) ) {

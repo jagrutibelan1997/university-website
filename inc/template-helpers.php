@@ -246,3 +246,42 @@ function university_get_related_programs( $program_id, $limit = 3 ) {
 	$related_ids = get_posts( $query_args );
 	return is_array( $related_ids ) ? array_map( 'intval', $related_ids ) : array();
 }
+
+/**
+ * Retrieve all program-type terms ordered with Undergraduate first, then Postgraduate.
+ *
+ * @return array<int, WP_Term>
+ */
+function university_get_ordered_program_types() {
+	$terms = get_terms(
+		array(
+			'taxonomy'   => 'program-type',
+			'hide_empty' => false,
+			'orderby'    => 'name',
+			'order'      => 'ASC',
+		)
+	);
+
+	if ( is_wp_error( $terms ) || empty( $terms ) ) {
+		return array();
+	}
+
+	$priority_order = array(
+		'undergraduate' => 1,
+		'postgraduate'  => 2,
+	);
+
+	usort(
+		$terms,
+		static function ( $a, $b ) use ( $priority_order ) {
+			$pa = isset( $priority_order[ $a->slug ] ) ? $priority_order[ $a->slug ] : 99;
+			$pb = isset( $priority_order[ $b->slug ] ) ? $priority_order[ $b->slug ] : 99;
+			if ( $pa !== $pb ) {
+				return $pa <=> $pb;
+			}
+			return strcmp( (string) $a->name, (string) $b->name );
+		}
+	);
+
+	return $terms;
+}

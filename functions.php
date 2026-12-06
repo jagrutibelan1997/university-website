@@ -86,7 +86,7 @@ function university_enqueue_frontend_assets() {
 		);
 	}
 
-	if ( is_singular( 'program' ) ) {
+	if ( is_singular( 'program' ) || is_front_page() ) {
 		$lead_js_path = get_template_directory() . '/assets/js/lead-modal.js';
 		if ( file_exists( $lead_js_path ) ) {
 			wp_enqueue_script(

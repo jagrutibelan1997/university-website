@@ -15,6 +15,7 @@ university-theme/
 ├── webpack.interactivity.config.js   # ES module build config for @wordpress/interactivity store
 ├── style.css                         # Classic theme header metadata
 ├── functions.php                     # Theme supports, frontend/module asset enqueuing, inc/ requires
+├── front-page.php                    # Dynamic Home page (hero, about, featured programs, categories, benefits, CTA)
 ├── index.php                         # Default fallback template
 ├── header.php                        # Global site header and navigation
 ├── footer.php                        # Global site footer
@@ -85,7 +86,7 @@ Individual build targets:
 
 ---
 
-## 3. Implemented Tasks (Tasks 1–8)
+## 3. Implemented Tasks (Tasks 1–9)
 
 1. **Task 1 (Setup & Planning):** Git workflow branches (`main`, `uat`, `dev`, `feature/programs-module`) and `TASK-UNDERSTANDING.md`.
 2. **Task 2 (Content Model & Sample Data):** `program` CPT (`programmes` slug), hierarchical `program-type` taxonomy (`Undergraduate`, `Postgraduate`), and idempotent seeder populating 10 programs (5 UG, 5 PG) with featured images and metadata.
@@ -101,6 +102,7 @@ Individual build targets:
      - **Security & Anti-Spam:** WordPress nonce verification (`university_program_enquiry`), `X-WP-Nonce` support for logged-in sessions, strict server-side sanitization/validation (`is_email`, 7–15 digit phone check, published `program` ID check), hidden honeypot field (`university_hp_field`), hashed-IP rate limiting (5/min), and 60-second duplicate submission prevention (`wp_hash(email|program_id)` transient). No personal data is placed in URLs (non-JS errors/success use an opaque one-time `enquiry_ref` transient token) or tracking logs.
 7. **Task 7 (WordPress Interactivity API Filtering):** `store('university/programs')` on `/programmes/` (and term archives) powering `All`, `Undergraduate`, and `Postgraduate` filters without full page reloads via `GET /wp-json/programs/v1/list`, `history.pushState()` (preserving WordPress's `wpInteractivityId` state key for reload-free `popstate` Back/Forward navigation), loading/empty states, `aria-live="polite"` status announcements, and real `<a href>` non-JS fallbacks.
 8. **Task 8 (Click Tracking & JSONL Logging):** `program_track_attr()` helper applied across all 7 required targets, delegated vanilla JS listener (`navigator.sendBeacon()` + `fetch(..., { keepalive: true })` fallback), validated `POST /wp-json/programs/v1/track` endpoint, and `LOCK_EX` JSONL logging.
+9. **Task 9 — Home Page (`front-page.php`):** Dynamic university landing page using the existing theme header/footer (`header.php`, `footer.php`), a Hero section with `Explore Programs` and `Enquire Now` (reusing the Lead Form modal), About section, Featured Programs (dynamically querying balanced Undergraduate & Postgraduate `program` posts without hardcoding IDs/names and reusing `university_render_program_card()`), Study Categories linking to `/programmes/undergraduate/` and `/programmes/postgraduate/`, Why Choose Us highlights, and final CTA banner. *(Figma design was not provided; implemented directly following the assignment requirements and established theme styling.)*
 
 ---
 
@@ -164,10 +166,11 @@ Individual build targets:
 
 ## 5. Testing Results & Verification
 
-- **PHP Syntax & JS Build:** `php -l` passed across all 21 PHP files (`0` errors); `npm run build` compiled `admin-programs`, `frontend-interactivity`, and `frontend-tracking` cleanly; `node --check` passed on `assets/js/lead-modal.js`.
-- **Task 6 Detail Pages, Apply Now & Enquiry Storage:** Verified all 10 `/programmes/{slug}/` pages (`200`), linked taxonomy badges (`200`), repeater section + image rendering (`mba-global-business-leadership`), `Apply Now` & `Enquire Now` opening the modal with automatic program preselection on all 10 pages, `?apply=1` no-JS fallback, invalid nonce (`403`), missing/invalid fields (`400`), honeypot (`400`), valid submission (`200` + Thank You confirmation + private `program_enquiry` persistence), duplicate guard (`429`), and non-exposure on REST `/wp-json/wp/v2/program_enquiry` (`404`), frontend (`404`), and unauthenticated `wp-admin` (`302` to `wp-login.php`).
-- **Task 7 Interactivity API & URLs:** Verified zero-reload switching between `All` (10), `Undergraduate` (5), and `Postgraduate` (5), `history.pushState` URL updates, reload-free browser Back/Forward (`popstate`), responsive 3/2/1-column grid at `1280px`, `768px`, and `375px`, no-JS fallback (`10` / `5` / `5`), and safe handling of `?type=bad-filter`.
-- **Task 8 Click Tracking & Logs:** Verified all 7 `data-track` event types, dynamically filtered card tracking, REST validation (`400` invalid JSON/missing fields/invalid type/invalid event, `413` oversized, unknown/PII key stripping, `201` valid), concurrent write safety with `LOCK_EX`, graceful `WP_Error` on write failure, and `wp-content/uploads/logs/data-track.log` + `tracking-YYYY-MM-DD.log` creation with `.htaccess`, `web.config`, and `index.php`.
+- **PHP Syntax & JS Check:** `php -l` passed across all 19 PHP source files (`0` errors); `node --check` passed on `assets/js/lead-modal.js`. *(No files in `src/`, `package.json`, or `webpack.interactivity.config.js` were modified during Task 9; pre-built `build/` assets remain intact. Note: running `npm run build` inside the restricted terminal sandbox hits an `EPERM` read error on `~\.config\postcssrc` during `build:admin` CSS processing.)*
+- **Task 9 Home Page (`/`):** Verified HTTP `200` at root URL (`/`), `0` PHP errors, `0` browser console/page errors, `0` failed network requests; verified Hero image loading (`naturalWidth > 0`), balanced dynamic Featured Programmes (`6` cards: 3 Undergraduate + 3 Postgraduate) reusing `university_render_program_card()`, Study Categories (`Undergraduate` 5 Programmes, `Postgraduate` 5 Programmes), Why Choose Us (`4` cards), CTA Banner, header/footer navigation links, `0` horizontal overflow at `1280x800`, `768x1024`, and `375x812`, `Enquire Now` modal opening/validation/Escape close, and `POST /wp-json/programs/v1/track` HTTP `201` logging.
+- **Task 6 Detail Pages, Apply Now & Enquiry Storage:** Verified `/programmes/bsc-computer-science/` (`200`) and `/programmes/mba-global-business-leadership/` (`200`), Related Programmes (`3` cards), and `Enquire Now` modal preselecting the active programme. *(Previously verified across all 10 `/programmes/{slug}/` pages, `?apply=1` no-JS fallback, nonce/honeypot/validation/duplicate guards, and `program_enquiry` non-exposure.)*
+- **Task 7 Interactivity API & URLs:** Verified zero-reload switching between `All` (`10`), `Undergraduate` (`5`), and `Postgraduate` (`5`), `history.pushState` URL updates (`/programmes/undergraduate/`, `/programmes/postgraduate/`, `/programmes/`), HTTP `200` on archive/term/REST list routes, and HTTP `404` on `/programmes/non-existent-program-404/`.
+- **Task 8 Click Tracking & Logs:** Verified `data-track` click dispatch (`POST /wp-json/programs/v1/track` HTTP `201`) across Home, archive filter bar, and program detail pages, appending JSONL lines to `wp-content/uploads/logs/data-track.log`.
 
 ---
 
@@ -191,16 +194,17 @@ Individual build targets:
 | Task 6: Detail Page, Apply Now & Lead Form | 1.0 hr | Built detail page, repeater display, accessible modal, Apply Now modal trigger, and private `program_enquiry` storage. |
 | Task 7: Interactivity API Filtering | 1.0 hr | Implemented `@wordpress/interactivity` store, `/programs/v1/list` REST rendering, `pushState`/`popstate`, and no-JS fallback. |
 | Task 8: Click Tracking & JSONL Log | 1.0 hr | Implemented `program_track_attr()`, delegated JS tracker, validated `/programs/v1/track`, `LOCK_EX` JSONL logs, and `README.md`. |
+| Task 9: Home Page (`front-page.php`) | 0.5 hr | Built dynamic Home page with hero, about, balanced featured programmes, study categories, benefits, final CTA, footer navigation, and modal reuse without Figma reference screens. |
 
 ---
 
 ## 7. Known Limitations, Assumptions & AI Disclosure
 
-- **Figma Reference Assets:** No Figma export files or screenshots were present in the workspace, so clean editorial university styling consistent with `editor.scss` and `programs.css` was used for the detail page, modal, and Thank You confirmation view.
+- **Figma Reference Assets:** Figma design files were not provided in the workspace, so the Home page (`front-page.php`), detail page, modal, and Thank You confirmation view were styled directly using the established university editorial CSS tokens in `programs.css`.
 - **Enquiry Storage Assumption:** Since the assignment did not mandate a specific storage table/CPT, `program_enquiry` (a private non-public CPT visible only to Administrators under **Programs -> Enquiries**) was chosen.
 - **Deliverables Prepared Outside Theme Git Repo:**
   - `deliverables/programs-export.wxr.xml` — WordPress WXR export of the 10 sample `program` posts (zero PII / `can_export => false` on `program_enquiry`).
   - `deliverables/AI-PROMPTS.md` — AI tools and representative prompts disclosure.
   - `wp-content/uploads/logs/data-track.log` (and `tracking-YYYY-MM-DD.log`) — External tracking log files (kept outside Git).
-- **Pending External Deliverables (Not Created Here):** Home page Figma layout (`front-page.php`), Task Understanding explanation video, and Git PR merges (`feature/programs-module -> dev -> uat -> main`).
+- **Pending External Deliverables (Not Created Here):** Task Understanding explanation video and Git PR merges (`feature/programs-module -> dev -> uat -> main`).
 - **AI Assistance Disclosure:** Implementation, verification scripts, and documentation were developed with assistance from Google Antigravity (Gemini) and directly verified against the live LocalWP runtime and headless Chrome. See `deliverables/AI-PROMPTS.md` for representative prompts.

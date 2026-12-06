@@ -243,11 +243,15 @@ $thank_program = ( $is_success && ! empty( $flash['program_title'] ) ) ? (string
 			</h3>
 			<p class="university-thank-you__text" data-university-thank-you-message>
 				<?php
-				printf(
-					/* translators: %s: Program title. */
-					esc_html__( 'We have received your enquiry for %s. Our admissions team will contact you shortly.', 'university-theme' ),
-					esc_html( $thank_program )
-				);
+				if ( '' !== trim( (string) $thank_program ) ) {
+					printf(
+						/* translators: %s: Program title. */
+						esc_html__( 'We have received your enquiry for %s. Our admissions team will contact you shortly.', 'university-theme' ),
+						esc_html( $thank_program )
+					);
+				} else {
+					esc_html_e( 'We have received your enquiry. Our admissions team will contact you shortly.', 'university-theme' );
+				}
 				?>
 			</p>
 			<div class="university-thank-you__actions">
