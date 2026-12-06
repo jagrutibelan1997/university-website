@@ -1,0 +1,16 @@
+{
+  "name": "university-theme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "University Theme admin scripts and frontend assets.",
+  "scripts": {
+    "build:admin": "wp-scripts build src/admin-programs/index.js --output-path=build/admin-programs",
+    "build:interactivity": "wp-scripts build --config webpack.interactivity.config.js",
+    "build:tracking": "wp-scripts build src/frontend-tracking/index.js --output-path=build/frontend-tracking",
+    "build": "npm run build:admin && npm run build:interactivity && npm run build:tracking",
+    "start": "wp-scripts start src/admin-programs/index.js --output-path=build/admin-programs"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^30.14.0"
+  }
+}
