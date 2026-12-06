@@ -63,6 +63,7 @@ function university_get_program_card_data( $program = null ) {
 
 	return array(
 		'id'            => $post_id,
+		'slug'          => $post->post_name,
 		'title'         => $title,
 		'permalink'     => $permalink,
 		'thumbnail_id'  => $thumbnail_id,
@@ -106,4 +107,142 @@ function university_render_program_card( $program = null, $args = array() ) {
 			'class'       => $extra_class,
 		)
 	);
+}
+
+/**
+ * Retrieve sanitized repeater content sections for a Program detail page.
+ *
+ * Handles missing, malformed, or incomplete sections safely without PHP warnings.
+ *
+ * @param int $program_id Program post ID.
+ * @return array<int, array<string, mixed>>
+ */
+function university_get_program_detail_sections( $program_id ) {
+	$program_id = absint( $program_id );
+	if ( $program_id <= 0 ) {
+		return array();
+	}
+
+	$raw_sections = get_post_meta( $program_id, '_program_content_sections', true );
+	if ( ! is_array( $raw_sections ) || empty( $raw_sections ) ) {
+		return array();
+	}
+
+	$program_title = wp_strip_all_tags( get_the_title( $program_id ) );
+	$sections      = array();
+
+	foreach ( $raw_sections as $section ) {
+		if ( ! is_array( $section ) ) {
+			continue;
+		}
+
+		$title = isset( $section['title'] ) && is_scalar( $section['title'] )
+			? trim( sanitize_text_field( (string) $section['title'] ) )
+			: '';
+
+		$description = isset( $section['description'] ) && is_scalar( $section['description'] )
+			? trim( wp_kses_post( (string) $section['description'] ) )
+			: '';
+
+		$image_id  = isset( $section['image_id'] ) ? absint( $section['image_id'] ) : 0;
+		$image_url = '';
+		$image_alt = '' !== $title ? $title : $program_title;
+
+		if ( $image_id > 0 && wp_attachment_is_image( $image_id ) ) {
+			$stored_alt = trim( sanitize_text_field( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) ) );
+			if ( '' !== $stored_alt ) {
+				$image_alt = $stored_alt;
+			}
+		} else {
+			$image_id = 0;
+			if ( isset( $section['image_url'] ) && is_scalar( $section['image_url'] ) ) {
+				$candidate_url = esc_url_raw( trim( (string) $section['image_url'] ) );
+				if ( '' !== $candidate_url ) {
+					$image_url = $candidate_url;
+				}
+			}
+		}
+
+		if ( '' === $title && '' === $description && 0 === $image_id && '' === $image_url ) {
+			continue;
+		}
+
+		$sections[] = array(
+			'title'       => $title,
+			'description' => $description,
+			'image_id'    => $image_id,
+			'image_url'   => $image_url,
+			'image_alt'   => $image_alt,
+		);
+	}
+
+	return $sections;
+}
+
+/**
+ * Return the configurable Apply Now URL for a Program without hardcoding IDs.
+ *
+ * @param int $program_id Program post ID.
+ * @return string
+ */
+function university_get_program_apply_url( $program_id ) {
+	$program_id = absint( $program_id );
+	$permalink  = $program_id > 0 ? get_permalink( $program_id ) : false;
+
+	if ( ! $permalink ) {
+		$archive_url = get_post_type_archive_link( 'program' );
+		$permalink   = $archive_url ? $archive_url : home_url( '/programmes/' );
+	}
+
+	$default_url = add_query_arg( 'apply', '1', $permalink ) . '#university-lead-modal';
+
+	/**
+	 * Filter the Apply Now destination URL for a program.
+	 *
+	 * @param string $default_url Default Apply Now URL opening the enquiry modal.
+	 * @param int    $program_id  Program post ID.
+	 */
+	return (string) apply_filters( 'university_program_apply_url', $default_url, $program_id );
+}
+
+/**
+ * Retrieve related Program post IDs sharing the current program's program-type terms.
+ *
+ * @param int $program_id Current Program post ID.
+ * @param int $limit      Maximum number of related programs to return.
+ * @return array<int, int>
+ */
+function university_get_related_programs( $program_id, $limit = 3 ) {
+	$program_id = absint( $program_id );
+	$limit      = max( 1, absint( $limit ) );
+
+	if ( $program_id <= 0 ) {
+		return array();
+	}
+
+	$terms      = get_the_terms( $program_id, 'program-type' );
+	$term_ids   = ( is_array( $terms ) && ! is_wp_error( $terms ) ) ? wp_list_pluck( $terms, 'term_id' ) : array();
+	$query_args = array(
+		'post_type'      => 'program',
+		'post_status'    => 'publish',
+		'posts_per_page' => $limit,
+		'post__not_in'   => array( $program_id ),
+		'orderby'        => 'title',
+		'order'          => 'ASC',
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	);
+
+	if ( ! empty( $term_ids ) ) {
+		$query_args['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Bounded small related query.
+			array(
+				'taxonomy' => 'program-type',
+				'field'    => 'term_id',
+				'terms'    => array_map( 'absint', $term_ids ),
+			),
+		);
+	}
+
+	$related_ids = get_posts( $query_args );
+	return is_array( $related_ids ) ? array_map( 'intval', $related_ids ) : array();
 }
