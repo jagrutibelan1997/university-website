@@ -58,6 +58,16 @@ if ( ! empty( $card['thumbnail_id'] ) ) {
 $academic_year = isset( $card['academic_year'] ) ? (string) $card['academic_year'] : '';
 $duration      = isset( $card['duration'] ) ? (string) $card['duration'] : '';
 $has_meta      = ( '' !== $academic_year || '' !== $duration );
+$program_slug  = isset( $card['slug'] ) ? (string) $card['slug'] : (string) $card['id'];
+$track_attr    = function_exists( 'program_track_attr' )
+	? program_track_attr(
+		'program_card_click',
+		$program_slug,
+		'program_listing',
+		'program_card',
+		array( 'programSlug' => $program_slug )
+	)
+	: '';
 ?>
 <article id="post-<?php echo esc_attr( (string) $card['id'] ); ?>" <?php post_class( $extra_classes, (int) $card['id'] ); ?>>
 	<?php if ( '' !== $thumbnail_html ) : ?>
@@ -70,7 +80,7 @@ $has_meta      = ( '' !== $academic_year || '' !== $duration );
 
 	<div class="university-program-card__body">
 		<<?php echo tag_escape( $heading_tag ); ?> class="university-program-card__title">
-			<a class="university-program-card__link" href="<?php echo esc_url( (string) $card['permalink'] ); ?>">
+			<a class="university-program-card__link" href="<?php echo esc_url( (string) $card['permalink'] ); ?>" <?php echo $track_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped inside program_track_attr(). ?>>
 				<?php echo esc_html( (string) $card['title'] ); ?>
 			</a>
 		</<?php echo tag_escape( $heading_tag ); ?>>
